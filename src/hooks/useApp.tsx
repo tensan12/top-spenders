@@ -9,7 +9,6 @@ const useApp = () => {
 
   const [isError, setIsError] = useState(false);
 
-  // TODO: need to debug why this callback is not working
   const processData = useCallback(
     (
       data: APIResponse,
@@ -20,8 +19,17 @@ const useApp = () => {
       const groupedCart: Record<number, { carts: Cart[]; totalSpending: number }> = data.carts.reduce(
         (acc, cart) => {
           const userId = cart.userId;
-          acc[userId].carts.push(cart);
-          acc[userId].totalSpending += cart.total;
+
+          if (!acc[userId]) {
+            acc[userId] = {
+              carts: [],
+              totalSpending: 0,
+            };
+          }
+
+          acc[userId]['carts'].push(cart);
+          acc[userId]['totalSpending'] += cart.total;
+
           return acc;
         },
         {} as Record<number, { carts: Cart[]; totalSpending: number }>,
@@ -39,7 +47,7 @@ const useApp = () => {
   );
 
   useEffect(() => {
-    const fetchDashboardData = async (): Promise<APIResponse | undefined> => {
+    const fetchDashboardData = async () => {
       try {
         const response = await getDashboard();
         if (response) {
@@ -49,7 +57,6 @@ const useApp = () => {
       } catch {
         setIsError(true);
       }
-      return undefined;
     };
 
     fetchDashboardData();

@@ -24,7 +24,7 @@ function App() {
       </thead>
       <tbody>
         {Object.entries(data.groupedCart).map(([userId, spendingData], index) => (
-          <tr>
+          <tr key={userId}>
             <td>{index + 1}</td>
             <td>{userId}</td>
             <td>{spendingData.totalSpending}</td>
